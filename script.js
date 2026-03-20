@@ -6,11 +6,11 @@ const modal = document.getElementById("modal");
 const cerrar = document.getElementById("cerrar");
 
 const titulo = document.getElementById("titulo");
-const tituloOriginal = document.getElementById("tituloOriginal");
-const director = document.getElementById("director");
-const anio = document.getElementById("anio");
+const nombreReal = document.getElementById("nombreReal");
+const publisher = document.getElementById("publisher");
+const alineacion = document.getElementById("alineacion");
+const primeraAparicion = document.getElementById("primeraAparicion");
 const descripcion = document.getElementById("descripcion");
-const score = document.getElementById("score");
 
 cerrar.onclick = () => modal.style.display = "none";
 
@@ -18,14 +18,15 @@ window.onclick = (e) => {
   if (e.target == modal) modal.style.display = "none";
 };
 
-let peliculas = [];
+let heroes = [];
 
 // cargar datos
-async function cargarPeliculas() {
+async function cargarHeroes() {
   try {
-    const res = await fetch("https://ghibliapi.vercel.app/films");
-    peliculas = await res.json();
-    mostrarPeliculas(peliculas);
+    const res = await fetch("https://akabab.github.io/superhero-api/api/all.json");
+    heroes = await res.json();
+    console.log(heroes);
+    mostrarHeroes(heroes);
   } catch (error) {
     console.error("Error:", error);
     contenedor.innerHTML = "<p>Error al cargar datos</p>";
@@ -33,36 +34,33 @@ async function cargarPeliculas() {
 }
 
 // mostrar tarjetas
-function mostrarPeliculas(lista) {
+function mostrarHeroes(lista) {
   contenedor.innerHTML = "";
 
-  lista.forEach((pelicula, index) => {
+  lista.forEach((heroe) => {
 
     const card = document.createElement("div");
     card.classList.add("card");
 
-    const imagen = `https://picsum.photos/300/200?random=${index}`;
-
-    // limitar a 226 caracteres
-    const descripcionCorta = pelicula.description.length > 226
-      ? pelicula.description.substring(0, 226) + "..."
-      : pelicula.description;
+    const stats = heroe.powerstats;
+    const descripcionCorta = `INT: ${stats.intelligence} | FUE: ${stats.strength} | VEL: ${stats.speed} | POD: ${stats.power}`;
 
     card.innerHTML = `
-      <img src="${imagen}" alt="img">
-      <h2>${pelicula.title}</h2>
-      <p><em>${pelicula.original_title}</em></p>
+      <img src="${heroe.images.md}" alt="${heroe.name}">
+      <h2>${heroe.name}</h2>
+      <p><em>${heroe.biography.publisher || "Desconocido"}</em></p>
+      <p class="descripcion">Genero: ${heroe.appearance.gender || "Desconocido"}</p>
       <p class="descripcion">${descripcionCorta}</p>
-      <p>⭐ ${pelicula.rt_score}</p>
+      <p>Combate: ${stats.combat}</p>
     `;
 
     card.addEventListener("click", () => {
-      titulo.textContent = pelicula.title;
-      tituloOriginal.textContent = pelicula.original_title;
-      director.textContent = pelicula.director;
-      anio.textContent = pelicula.release_date;
-      descripcion.textContent = pelicula.description;
-      score.textContent = pelicula.rt_score;
+      titulo.textContent = heroe.name;
+      nombreReal.textContent = heroe.biography.fullName || "Desconocido";
+      publisher.textContent = heroe.biography.publisher || "Desconocido";
+      alineacion.textContent = heroe.biography.alignment || "Desconocida";
+      primeraAparicion.textContent = heroe.biography.firstAppearance || "Desconocida";
+      descripcion.textContent = `INT: ${stats.intelligence} | FUE: ${stats.strength} | VEL: ${stats.speed} | DUR: ${stats.durability} | POD: ${stats.power} | COM: ${stats.combat}`;
 
       modal.style.display = "block";
     });
@@ -75,12 +73,12 @@ function mostrarPeliculas(lista) {
 buscador.addEventListener("input", () => {
   const texto = buscador.value.toLowerCase();
 
-  const filtradas = peliculas.filter(p =>
-    p.title.toLowerCase().includes(texto)
+  const filtrados = heroes.filter(h =>
+    h.name.toLowerCase().includes(texto)
   );
 
-  mostrarPeliculas(filtradas);
+  mostrarHeroes(filtrados);
 });
 
 // iniciar
-cargarPeliculas();
+cargarHeroes();
